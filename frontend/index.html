@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>India Grid Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+<button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false">Menu</button>
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><span class="brand-mark" aria-hidden="true"></span><div><strong>Grid Intelligence</strong><small>India electricity demand</small></div></div>
+  <nav aria-label="Sections"><div id="navList"></div></nav>
+  <p class="side-note">Source: NLDC / Grid-India daily PSP reports</p>
+</aside>
+
+<main>
+<section id="overview" class="page">
+  <header class="page-head"><h1>Indian electricity demand, 2019 to 2026</h1><p id="ov-lede"></p></header>
+  <div class="kpis" id="ov-kpis"></div>
+  <div class="card wide"><h3>Daily national demand</h3><p class="sub">Daily mean in GW, with a 7-day average. The 2020 lockdown shows as the clear dip.</p><div class="chart"><canvas id="c-daily"></canvas></div></div>
+  <div class="card"><h3>Datasets behind this dashboard</h3><table class="tbl" id="ov-files"></table></div>
+</section>
+
+<section id="demand" class="page" hidden>
+  <header class="page-head"><h1>Demand patterns</h1><p id="dm-lede"></p></header>
+  <div class="grid2">
+    <div class="card"><h3>Average demand by hour and month</h3><p class="sub">GW. Darker green means higher demand.</p><div id="heat-hm" class="heat"></div></div>
+    <div class="card"><h3>Load curve by weekday</h3><p class="sub">Average national demand by hour, GW.</p><div class="chart"><canvas id="c-dow"></canvas></div></div>
+    <div class="card"><h3>Chance of a high-demand hour, by hour of day</h3><p class="sub">High means above the 90th percentile. Dashed line is the overall 10%.</p><div class="chart"><canvas id="c-hourprob"></canvas></div></div>
+    <div class="card"><h3>Conditional probabilities</h3><table class="tbl" id="dm-prob"></table></div>
+    <div class="card"><h3>Yearly mean demand with 95% interval</h3><div class="chart"><canvas id="c-ci"></canvas></div></div>
+    <div class="card"><h3>Distribution of hourly national demand</h3><div class="chart"><canvas id="c-hist"></canvas></div></div>
+  </div>
+</section>
+
+<section id="regions" class="page" hidden>
+  <header class="page-head"><h1>Regions and states</h1><p id="rg-lede"></p></header>
+  <div class="card wide"><h3>Weekly regional demand</h3><p class="sub">GW. Click a region in the legend to hide or show it.</p><div class="chart"><canvas id="c-regions"></canvas></div></div>
+  <div class="grid2">
+    <div class="card"><h3>Top 15 states by mean daily energy</h3><p class="sub">MU per day, after cleaning.</p><div class="chart tall"><canvas id="c-top"></canvas></div></div>
+    <div class="card"><h3>Energy met per year, by region</h3><p class="sub">TWh, summed from the state table.</p><div class="chart tall"><canvas id="c-twh"></canvas></div></div>
+    <div class="card"><h3>Days with a shortage above 0.5 MU</h3><p class="sub">Share of state-days, by region.</p><div class="chart"><canvas id="c-short"></canvas></div></div>
+    <div class="card"><h3>Six largest states over time</h3><p class="sub">Mean daily energy, MU.</p><div class="chart"><canvas id="c-top6"></canvas></div></div>
+  </div>
+</section>
+
+<section id="solar" class="page" hidden>
+  <header class="page-head"><h1>Solar and the duck curve</h1><p id="sl-lede"></p></header>
+  <div class="grid2">
+    <div class="card wide"><h3>Demand versus net demand</h3><div class="seg" id="duck-pick" role="group" aria-label="Choose year"></div><p class="sub">April to June, 15-minute average, GW. Net demand is demand minus solar and wind.</p><div class="chart"><canvas id="c-duck"></canvas></div></div>
+    <div class="card"><h3>Mean generation by source</h3><p class="sub">GW, Nov 2024 to Nov 2026.</p><div class="chart"><canvas id="c-gen"></canvas></div></div>
+    <div class="card"><h3>Renewable share by month</h3><p class="sub">Percent of generation.</p><div class="chart"><canvas id="c-re"></canvas></div></div>
+    <div class="card wide"><h3>Average hourly ramp of net demand</h3><p class="sub">GW per hour. Green rises, amber falls.</p><div class="chart short"><canvas id="c-ramp"></canvas></div></div>
+  </div>
+</section>
+
+<section id="frequency" class="page" hidden>
+  <header class="page-head"><h1>Grid frequency</h1><p id="fq-lede"></p></header>
+  <div class="kpis" id="fq-kpis"></div>
+  <div class="grid2">
+    <div class="card"><h3>Frequency distribution</h3><p class="sub">15-minute readings in Hz. Target is 50.00.</p><div class="chart"><canvas id="c-freq"></canvas></div></div>
+    <div class="card"><h3>Correlation of generation, demand and frequency</h3><div id="heat-corr" class="heat"></div></div>
+  </div>
+</section>
+
+<section id="models" class="page" hidden>
+  <header class="page-head"><h1>Forecast models</h1><p id="md-lede"></p></header>
+  <div class="grid2">
+    <div class="card"><h3>Validation error by model</h3><p class="sub">MAE in GW. Lower is better.</p><div class="chart tall"><canvas id="c-val"></canvas></div></div>
+    <div class="card"><h3>Held-out test results</h3><table class="tbl" id="md-test"></table><p class="sub" id="md-split"></p></div>
+    <div class="card"><h3>Peak-hour classifiers</h3><table class="tbl" id="md-cls"></table></div>
+    <div class="card"><h3>Handling rare shortage days</h3><p class="sub">Accuracy looks high without resampling, but recall is only 8%.</p><div class="chart"><canvas id="c-imb"></canvas></div></div>
+    <div class="card wide"><h3>Time-series cross-validation</h3><p class="sub">MAE in GW for each of 4 folds.</p><div class="chart short"><canvas id="c-cv"></canvas></div></div>
+  </div>
+</section>
+
+<section id="clusters" class="page" hidden>
+  <header class="page-head"><h1>Clusters and PCA</h1><p id="cl-lede"></p></header>
+  <div class="grid2">
+    <div class="card"><h3>Monthly demand profile per cluster</h3><p class="sub">Relative to each state's annual mean.</p><div class="chart"><canvas id="c-prof"></canvas></div></div>
+    <div class="card"><h3>Cluster members</h3><div id="cl-members"></div></div>
+    <div class="card"><h3>Variance explained</h3><p class="sub">First 20 components, percent.</p><div class="chart"><canvas id="c-scree"></canvas></div></div>
+    <div class="card"><h3>Days in PC1 and PC2 space</h3><p class="sub">Each point is a day. Darker means more recent.</p><div class="chart"><canvas id="c-pca"></canvas></div></div>
+  </div>
+</section>
+
+<section id="quality" class="page" hidden>
+  <header class="page-head"><h1>Data quality</h1><p id="dq-lede"></p></header>
+  <div class="kpis" id="dq-kpis"></div>
+  <div class="grid2">
+    <div class="card"><h3>Rows flagged in the state table</h3><div class="chart"><canvas id="c-flags"></canvas></div></div>
+    <div class="card"><h3>Entities left out of state analysis</h3><p class="sub">Bulk consumers, railways and small UTs that distort per-state comparisons.</p><div id="dq-excl" class="chips"></div></div>
+  </div>
+</section>
+</main>
+<script src="js/app.js"></script>
+</body>
+</html>
